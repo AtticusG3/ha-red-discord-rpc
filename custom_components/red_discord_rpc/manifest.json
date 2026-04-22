@@ -1,0 +1,11 @@
+{
+  "domain": "red_discord_rpc",
+  "name": "Red Discord RPC",
+  "codeowners": ["@KevynWatkins"],
+  "config_flow": true,
+  "documentation": "https://github.com/Cog-Creators/Red-DiscordBot",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "1.1.0"
+}
