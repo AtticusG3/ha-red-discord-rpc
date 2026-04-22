@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -76,6 +77,8 @@ def _supported_features_for_rpc(methods: frozenset[str]) -> MediaPlayerEntityFea
         f |= MediaPlayerEntityFeature.SHUFFLE_SET
     if "HAREDRPC__REPEAT" in methods:
         f |= MediaPlayerEntityFeature.REPEAT_SET
+    if "HAREDRPC__SEEK" in methods:
+        f |= MediaPlayerEntityFeature.SEEK
     return MediaPlayerEntityFeature(f)
 
 
@@ -186,6 +189,29 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
         except (TypeError, ValueError):
             return None
         return max(0, ms // 1000)
+
+    @property
+    def media_position(self) -> int | None:
+        """Current playback position in seconds from Red queue payload."""
+        data = self.coordinator.data
+        if not isinstance(data, dict):
+            return None
+        pos = data.get("position_ms")
+        if pos is None:
+            return None
+        try:
+            ms = int(pos)
+        except (TypeError, ValueError):
+            return None
+        return max(0, ms // 1000)
+
+    @property
+    def media_position_updated_at(self):
+        """Timestamp for the latest position sample."""
+        if self.media_position is None:
+            return None
+        # Position comes from periodic queue polling.
+        return self.coordinator.last_queue_poll_utc
 
     @property
     def media_image_url(self) -> str | None:
@@ -363,6 +389,22 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
             if is_on == want_on:
                 return
         await self._rpc_actor_cmd("HAREDRPC__REPEAT", [])
+        await self.coordinator.async_request_refresh()
+
+    async def async_media_seek(self, position: float) -> None:
+        """Seek to absolute position by converting to Red relative seek."""
+        target_seconds = max(0.0, position)
+        duration = self.media_duration
+        if duration is not None:
+            target_seconds = min(target_seconds, float(duration))
+        current_seconds = float(self.media_position or 0)
+        delta_seconds = int(round(target_seconds - current_seconds))
+        if delta_seconds == 0:
+            return
+        await self._rpc_actor_cmd("HAREDRPC__SEEK", [delta_seconds])
+        # Red/Lavalink can report pre-seek position for a short moment; sample again
+        # so the scrub bar catches up quickly instead of waiting for the next poll.
+        await asyncio.sleep(0.75)
         await self.coordinator.async_request_refresh()
 
     async def async_play_media(

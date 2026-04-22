@@ -67,6 +67,8 @@ _YOUTUBE_PROMO_PAREN = re.compile(
             | Official\s+HD\s+Video
             | Official\s+Video
             | Official\s+Audio
+            | Official\s+Visuali[sz]er
+            | (?:360\S*\s+)?Visuali[sz]er
             | Lyric\s+Video
             | Lyrics
         )
@@ -138,7 +140,17 @@ def normalize_display_metadata(author: str, title: str) -> tuple[str, str]:
         track = _sanitize_title(s_title, s_author)
     track = strip_trailing_bracket_promo_suffix(track)
     track = strip_youtube_promotional_title_suffix(track)
+    track = _strip_wrapping_quotes(track)
     return artist, track
+
+
+def _strip_wrapping_quotes(text: str) -> str:
+    """Remove wrapping quote punctuation repeatedly from a title."""
+    s = (text or "").strip()
+    wrappers = "\"'`"
+    while len(s) >= 2 and s[0] in wrappers and s[-1] in wrappers:
+        s = s[1:-1].strip()
+    return s
 
 
 def _first_non_empty(d: dict[str, Any], *keys: str) -> str | None:

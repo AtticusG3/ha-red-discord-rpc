@@ -14,6 +14,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
+    SERVICE_BUMPPLAY,
     ATTR_CONFIG_ENTRY_ID,
     ATTR_PLAYLIST_NAME,
     ATTR_PLAYLIST_URL,
@@ -131,6 +132,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
         except RedRpcError as err:
             _LOGGER.error("HAREDRPC__PLAY failed: %s", err)
+            return {"ok": False, "error": str(err)}
+        return result if isinstance(result, dict) else {"result": result}
+
+    async def handle_bumpplay(call: ServiceCall) -> dict[str, Any]:
+        ent = await _async_get_entry(hass, call)
+        p = get_rpc_params(ent)
+        try:
+            result = await rpc_call(
+                p["host"],
+                p["port"],
+                "HAREDRPC__BUMPPLAY",
+                [p["guild_id"], p["channel_id"], call.data[ATTR_QUERY], p["actor_id"]],
+                timeout=180.0,
+            )
+        except RedRpcError as err:
+            _LOGGER.error("HAREDRPC__BUMPPLAY failed: %s", err)
             return {"ok": False, "error": str(err)}
         return result if isinstance(result, dict) else {"result": result}
 
@@ -295,6 +312,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         hass.services.async_register(
             DOMAIN,
+            SERVICE_BUMPPLAY,
+            handle_bumpplay,
+            schema=SERVICE_PLAY_SCHEMA,
+            supports_response=SupportsResponse.OPTIONAL,
+        )
+        hass.services.async_register(
+            DOMAIN,
             SERVICE_ENQUEUE,
             handle_enqueue,
             schema=SERVICE_PLAY_SCHEMA,
@@ -379,6 +403,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not remaining:
         for svc in (
             SERVICE_PLAY,
+            SERVICE_BUMPPLAY,
             SERVICE_ENQUEUE,
             SERVICE_PAUSE,
             SERVICE_QUEUE,

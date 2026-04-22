@@ -22,15 +22,105 @@ Domain `red_discord_rpc`:
 | Service | Data |
 | -------- | ------ |
 | `play` | `query` (required), optional `config_entry_id` if multiple entries |
+| `bumpplay` | `query` (required), optional `config_entry_id`; starts immediately via Red `[p]bumpplay` |
 | `enqueue` | same as `play` |
 | `pause` | optional `config_entry_id` |
 | `queue` | optional `config_entry_id` |
 | `playlist_start` | `playlist_name` (required), optional `config_entry_id` |
+| `playlist_save_start` | `playlist_url` (required), optional `config_entry_id` |
 | `summon` | optional `config_entry_id` (Red `[p]summon`) |
 | `disconnect` | optional `config_entry_id` (Red `[p]disconnect`) |
 | `voice_state` | optional `self_mute`, `self_deaf`, `config_entry_id` (Discord self-mute/deafen) |
 
 Service responses return the JSON dict from the bot (e.g. `ok`, `now_playing`, `queue`).
+
+## Beginner setup in Home Assistant (Helpers, Scripts, Automations)
+
+If you are new to Home Assistant, this section walks through exactly where to click.
+
+### A) Add Helpers (UI)
+
+1. Go to **Settings -> Devices & services -> Helpers**.
+2. Click **Create helper**.
+3. Create **Text** helper:
+   - Name: `Red song query`
+   - Entity ID example: `input_text.red_song_query`
+4. Create another **Text** helper:
+   - Name: `Red playlist URL`
+   - Entity ID example: `input_text.red_playlist_url`
+
+### B) Add Scripts (UI)
+
+1. Go to **Settings -> Automations & scenes -> Scripts**.
+2. Click **Create script** -> **Start with an empty script**.
+3. Create script: **Red - Play song now from input**
+   - Add action -> **Call service**
+   - Service: `red_discord_rpc.bumpplay`
+   - Service data:
+
+```yaml
+query: "{{ states('input_text.red_song_query') }}"
+```
+
+1. Create script: **Red - Save and start playlist from input**
+   - Add action -> **Call service**
+   - Service: `red_discord_rpc.playlist_save_start`
+   - Service data:
+
+```yaml
+playlist_url: "{{ states('input_text.red_playlist_url') }}"
+```
+
+1. (Optional voice script) Create script: **Red - Play song now from voice text**
+   - Add a text field named `query`
+   - Add action -> service `red_discord_rpc.bumpplay`
+   - Service data:
+
+```yaml
+query: "{{ query }}"
+```
+
+### C) Add Automations (UI)
+
+#### Example 1: Press a button in dashboard cards to run the script
+
+1. Add a button card that calls `script.red_play_song_from_input`.
+2. Add a second button card for `script.red_save_and_start_playlist_from_input`.
+
+#### Example 2: Auto-run when helper text changes
+
+1. Go to **Settings -> Automations & scenes -> Automations**.
+2. Create automation **Play when song query changes**.
+3. Trigger: **State** -> entity `input_text.red_song_query`.
+4. Condition (optional): helper is not empty.
+5. Action: **Call service** -> `script.red_play_song_from_input`.
+
+Example YAML:
+
+```yaml
+alias: Red - Play when query changes
+triggers:
+  - trigger: state
+    entity_id: input_text.red_song_query
+conditions:
+  - condition: template
+    value_template: "{{ states('input_text.red_song_query') | trim != '' }}"
+actions:
+  - action: script.red_play_song_from_input
+mode: single
+```
+
+### D) YAML package option (single copy/paste)
+
+If you prefer YAML over the UI, use:
+
+- `docs/home-assistant-quick-actions.yaml`
+
+It includes:
+
+- `input_text` helpers
+- scripts for play-by-name and playlist save/start
+- optional voice-target script input field
 
 ## Media player entity
 
@@ -54,9 +144,12 @@ There is no live **position** (Red RPC does not expose it yet). Saved playlists 
 
 You can still call the **`summon`** / **`disconnect`** services directly in automations and scripts. In the media player UI, they are also available as power controls (turn on / turn off) when those RPC methods are registered.
 
-## Diagnostic entities (disabled by default)
+## Diagnostic entities (mostly disabled by default)
 
-Each entry also registers **binary sensors** and **sensors** under **Diagnostics**, all **`entity_registry_enabled_default: false`**. Enable the ones you need under **Settings** -> **Devices & services** -> device -> the entity.
+Each entry also registers binary sensors and sensors that reuse the same queue polling coordinator.
+
+- Most diagnostic entities are created with **`entity_registry_enabled_default: false`**.
+- **Up next** is a feature sensor and is enabled by default.
 
 | Entity | Type | Meaning |
 | -------- | ------ | -------- |
@@ -64,6 +157,7 @@ Each entry also registers **binary sensors** and **sensors** under **Diagnostics
 | Audio queue ready | `binary_sensor` | Red returned `ok: true` for this guild (e.g. Audio cog loaded). |
 | In voice channel | `binary_sensor` | Lavalink reports a voice channel for this guild. |
 | Queue length | `sensor` | Count of queued tracks after the current item (`measurement`). |
+| Up next | `sensor` | Up-next display (`Artist - Title`) from first queued track; attributes include a sanitized queue line list. |
 | Queue status | `sensor` | `ok`, `rpc_unavailable`, Red `error` string, `invalid_response`, or `unknown_error`. |
 | Guild ID | `sensor` | Guild snowflake from the HA config entry. |
 | Voice channel ID | `sensor` | Voice channel id from Red when connected; unavailable when not in voice. |

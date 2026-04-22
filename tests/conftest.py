@@ -66,6 +66,7 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
                 "HAREDRPC__QUEUE",
                 "HAREDRPC__PLAYLIST_LIST",
                 "HAREDRPC__PLAY",
+                "HAREDRPC__BUMPPLAY",
                 "HAREDRPC__PAUSE",
                 "HAREDRPC__ENQUEUE",
                 "HAREDRPC__PLAYLIST_START",
@@ -78,6 +79,7 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
                 "HAREDRPC__QUEUE_CLEAR",
                 "HAREDRPC__SHUFFLE",
                 "HAREDRPC__REPEAT",
+                "HAREDRPC__SEEK",
                 "HAREDRPC__VOLUME",
                 "HAREDRPC__VOICE_STATE",
             ]
@@ -91,6 +93,7 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
                     "author": "Artist",
                     "length": 120000,
                 },
+                "position_ms": 15000,
                 "queue": [{"title": "Q1"}],
                 "guild_name": "Test Guild",
                 "voice_channel_name": "Riding Tunes",
@@ -111,6 +114,7 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
             }
         if method in (
             "HAREDRPC__PLAY",
+            "HAREDRPC__BUMPPLAY",
             "HAREDRPC__ENQUEUE",
             "HAREDRPC__PAUSE",
             "HAREDRPC__PLAYLIST_START",
@@ -123,6 +127,7 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
             "HAREDRPC__QUEUE_CLEAR",
             "HAREDRPC__SHUFFLE",
             "HAREDRPC__REPEAT",
+            "HAREDRPC__SEEK",
             "HAREDRPC__VOLUME",
             "HAREDRPC__VOICE_STATE",
         ):

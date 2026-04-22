@@ -8,9 +8,9 @@ input_text:
 
 script:
   red_play_song_from_input:
-    alias: Red - Play song from input
+    alias: Red - Play song now from input
     sequence:
-      - service: red_discord_rpc.play
+      - service: red_discord_rpc.bumpplay
         data:
           query: "{{ states('input_text.red_song_query') }}"
 
@@ -22,7 +22,7 @@ script:
           playlist_url: "{{ states('input_text.red_playlist_url') }}"
 
   red_play_song_from_voice:
-    alias: Red - Play song from voice text
+    alias: Red - Play song now from voice text
     description: Use this as a target script from Assist/intent pipelines.
     fields:
       query:
@@ -33,6 +33,6 @@ script:
         selector:
           text: {}
     sequence:
-      - service: red_discord_rpc.play
+      - service: red_discord_rpc.bumpplay
         data:
           query: "{{ query }}"

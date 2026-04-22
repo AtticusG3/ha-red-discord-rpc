@@ -82,6 +82,7 @@ async def test_supported_features_match_legacy_rpc_methods(
     assert not (feats & MediaPlayerEntityFeature.NEXT_TRACK)
     assert not (feats & MediaPlayerEntityFeature.PREVIOUS_TRACK)
     assert not (feats & MediaPlayerEntityFeature.STOP)
+    assert not (feats & MediaPlayerEntityFeature.SEEK)
 
 
 @pytest.mark.asyncio
@@ -315,6 +316,8 @@ async def test_media_title_artist_duration_attributes(
     assert player.media_artist == "Artist"
     assert player.media_content_id == "https://example.com/watch?v=1"
     assert player.media_duration == 120
+    assert player.media_position == 15
+    assert player.media_position_updated_at is not None
     assert player.extra_state_attributes == {
         "red_media_title": "Test Track",
         "red_media_author": "Artist",
@@ -679,6 +682,36 @@ async def test_async_set_repeat_toggles_when_needed(
     coord.async_request_refresh = AsyncMock()
     await player.async_set_repeat(RepeatMode.ALL)
     assert any(c[0][2] == "HAREDRPC__REPEAT" for c in mock_rpc_call.await_args_list)
+
+
+@pytest.mark.asyncio
+async def test_async_media_seek_calls_seek_rpc(
+    hass: HomeAssistant, mock_rpc_call: object
+) -> None:
+    entry = _entry(hass)
+    coord = RedRpcQueueCoordinator(hass, entry)
+    await coord.async_refresh()
+    player = RedDiscordMediaPlayer(coord, entry)
+    coord.async_request_refresh = AsyncMock()
+    await player.async_media_seek(42.6)
+    calls = [c for c in mock_rpc_call.await_args_list if c[0][2] == "HAREDRPC__SEEK"]
+    assert calls
+    assert calls[-1][0][3] == [1, 2, 3, 28]
+
+
+@pytest.mark.asyncio
+async def test_async_media_seek_calls_negative_delta_for_backward_seek(
+    hass: HomeAssistant, mock_rpc_call: object
+) -> None:
+    entry = _entry(hass)
+    coord = RedRpcQueueCoordinator(hass, entry)
+    await coord.async_refresh()
+    player = RedDiscordMediaPlayer(coord, entry)
+    coord.async_request_refresh = AsyncMock()
+    await player.async_media_seek(3)
+    calls = [c for c in mock_rpc_call.await_args_list if c[0][2] == "HAREDRPC__SEEK"]
+    assert calls
+    assert calls[-1][0][3] == [1, 2, 3, -12]
 
 
 @pytest.mark.asyncio

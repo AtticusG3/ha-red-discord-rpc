@@ -118,9 +118,9 @@ If your server admin connected Home Assistant to this Red bot, you can trigger t
 
 ### Play by song name (typed or voice)
 
-- Type a song name into a Home Assistant text input and run an automation/script that calls `red_discord_rpc.play` with `query: "{{ states('input_text.red_song_query') }}"`.
-- For voice, create an Assist sentence or intent script that captures free text and passes it to `red_discord_rpc.play` as `query`.
-- The bot behavior is the same as `!play <text>`: it will search and start playback in your voice context.
+- Type a song name into a Home Assistant text input and run an automation/script that calls `red_discord_rpc.bumpplay` with `query: "{{ states('input_text.red_song_query') }}"`.
+- For voice, create an Assist sentence or intent script that captures free text and passes it to `red_discord_rpc.bumpplay` as `query`.
+- This maps to Red `!bumpplay <text>` behavior so the track starts immediately instead of only appending to queue.
 
 ### Save and start a playlist from URL
 

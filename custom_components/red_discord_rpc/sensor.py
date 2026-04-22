@@ -18,6 +18,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .audiodb import normalize_display_metadata
 from .const import DOMAIN
 from .coordinator import RedRpcQueueCoordinator
 from .helpers import device_info_for_red_entry, get_rpc_params
@@ -125,6 +126,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             *queue_entities,
+            RedDiscordQueueInventorySensor(coordinator, entry),
             RedDiscordPlaylistInventorySensor(playlist_coordinator, coordinator, entry),
         ]
     )
@@ -185,7 +187,7 @@ class RedDiscordPlaylistInventorySensor(
         self._attr_unique_id = f"{entry.entry_id}_diagnostic_playlists_count"
 
     @property
-    def native_value(self) -> int | None:
+    def native_value(self) -> str | None:
         """Playlist count from the latest poll."""
         if not self.coordinator.last_update_success:
             return None
@@ -222,4 +224,87 @@ class RedDiscordPlaylistInventorySensor(
                 else None
             ),
             last_update_success=self._queue_coordinator.last_update_success,
+        )
+
+
+class RedDiscordQueueInventorySensor(
+    CoordinatorEntity[RedRpcQueueCoordinator], SensorEntity
+):
+    """Queue snapshot with full queue payload in attributes."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "queue_items"
+
+    def __init__(
+        self,
+        queue_coordinator: RedRpcQueueCoordinator,
+        entry: ConfigEntry,
+    ) -> None:
+        super().__init__(queue_coordinator)
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_diagnostic_queue_items"
+
+    @property
+    def native_value(self) -> str | None:
+        """Up-next display value as ``Artist - Title``."""
+        if not self.coordinator.last_update_success:
+            return None
+        data = self.coordinator.data
+        if not isinstance(data, dict) or not data.get("ok"):
+            return None
+        queue = data.get("queue")
+        if not isinstance(queue, list) or not queue:
+            return None
+        first = queue[0]
+        if not isinstance(first, dict):
+            return None
+        raw_title = str(first.get("title") or "")
+        raw_author = str(first.get("author") or "")
+        artist, title = normalize_display_metadata(raw_author, raw_title)
+        if artist and title:
+            return f"{artist} - {title}"
+        if title:
+            return title
+        if artist:
+            return artist
+        return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose sanitized queue lines and selected now_playing fields."""
+        data = self.coordinator.data
+        if not isinstance(data, dict):
+            return {}
+        out: dict[str, Any] = {}
+        queue = data.get("queue")
+        if isinstance(queue, list):
+            queue_lines: list[str] = []
+            for item in queue:
+                if not isinstance(item, dict):
+                    continue
+                raw_title = str(item.get("title") or "")
+                raw_author = str(item.get("author") or "")
+                artist, title = normalize_display_metadata(raw_author, raw_title)
+                if artist and title:
+                    queue_lines.append(f"{artist} - {title}")
+                elif title:
+                    queue_lines.append(title)
+                elif artist:
+                    queue_lines.append(artist)
+            out["queue"] = queue_lines
+            out["queue_count"] = len(queue_lines)
+        np = data.get("now_playing")
+        if isinstance(np, dict):
+            out["now_playing"] = np
+        if "error" in data and data["error"] is not None:
+            out["error"] = data["error"]
+        return out
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Same device as media player."""
+        return device_info_for_red_entry(
+            self._entry,
+            data=self.coordinator.data if self.coordinator.last_update_success else None,
+            last_update_success=self.coordinator.last_update_success,
         )

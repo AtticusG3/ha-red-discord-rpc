@@ -15,6 +15,7 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 6133
 
 SERVICE_PLAY = "play"
+SERVICE_BUMPPLAY = "bumpplay"
 SERVICE_ENQUEUE = "enqueue"
 SERVICE_PAUSE = "pause"
 SERVICE_QUEUE = "queue"
@@ -36,6 +37,7 @@ ATTR_SELF_DEAF = "self_deaf"
 LEGACY_HA_RED_RPC_METHODS = frozenset(
     {
         "HAREDRPC__PLAY",
+        "HAREDRPC__BUMPPLAY",
         "HAREDRPC__ENQUEUE",
         "HAREDRPC__PAUSE",
         "HAREDRPC__QUEUE",
@@ -57,6 +59,7 @@ FULL_HA_RED_RPC_METHODS = frozenset(
         "HAREDRPC__QUEUE_CLEAR",
         "HAREDRPC__SHUFFLE",
         "HAREDRPC__REPEAT",
+        "HAREDRPC__SEEK",
         "HAREDRPC__VOLUME",
     }
 )

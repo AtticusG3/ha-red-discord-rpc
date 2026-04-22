@@ -333,6 +333,24 @@ def test_normalize_display_no_separator_uses_author_and_sanitize_title() -> None
     assert title == "Bodies"
 
 
+def test_normalize_display_strips_visualiser_suffix() -> None:
+    artist, title = normalize_display_metadata(
+        "Joji",
+        "Joji - LOVE YOU LESS (360° Visualizer)",
+    )
+    assert artist == "Joji"
+    assert title == "LOVE YOU LESS"
+
+
+def test_normalize_display_strips_wrapping_quotes() -> None:
+    artist, title = normalize_display_metadata(
+        "Harry Hayes",
+        "Harry Hayes - '''I Did You Wrong'''",
+    )
+    assert artist == "Harry Hayes"
+    assert title == "I Did You Wrong"
+
+
 def _mock_session_get(
     track_json: dict | None = None, album_json: dict | None = None
 ) -> MagicMock:

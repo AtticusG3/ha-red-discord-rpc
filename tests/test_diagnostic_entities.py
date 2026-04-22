@@ -19,6 +19,7 @@ from custom_components.red_discord_rpc.coordinator import RedRpcQueueCoordinator
 from custom_components.red_discord_rpc.playlist_coordinator import RedRpcPlaylistCoordinator
 from custom_components.red_discord_rpc.sensor import (
     RedDiscordPlaylistInventorySensor,
+    RedDiscordQueueInventorySensor,
     SENSOR_DESCRIPTIONS,
     RedDiscordDiagnosticSensor,
 )
@@ -397,6 +398,13 @@ async def test_sensor_entity_registered(
         SENSOR_DOMAIN, RPC_DOMAIN, f"{entry.entry_id}_diagnostic_queue_length"
     )
     assert eid is not None
+    up_next_eid = entity_registry.async_get_entity_id(
+        SENSOR_DOMAIN, RPC_DOMAIN, f"{entry.entry_id}_diagnostic_queue_items"
+    )
+    assert up_next_eid is not None
+    up_next_reg = entity_registry.async_get(up_next_eid)
+    assert up_next_reg is not None
+    assert up_next_reg.disabled_by is None
 
 
 @pytest.mark.asyncio
@@ -431,4 +439,34 @@ async def test_playlist_inventory_sensor_values_and_attrs(
     assert ent.extra_state_attributes == {}
 
     playlist_coord.data = {"ok": True, "playlists": "bad"}  # type: ignore[assignment]
+    assert ent.native_value is None
+
+
+@pytest.mark.asyncio
+async def test_queue_inventory_sensor_values_and_attrs(
+    hass: HomeAssistant, mock_rpc_call: object
+) -> None:
+    entry = MockConfigEntry(domain=RPC_DOMAIN, title="T", data=_entry_data())
+    entry.add_to_hass(hass)
+    queue_coord = RedRpcQueueCoordinator(hass, entry)
+    await queue_coord.async_refresh()
+
+    ent = RedDiscordQueueInventorySensor(queue_coord, entry)
+    assert ent.native_value == "Q1"
+    attrs = ent.extra_state_attributes
+    assert isinstance(attrs.get("queue"), list)
+    assert attrs["queue_count"] == 1
+    assert attrs["queue"][0] == "Q1"
+    assert isinstance(attrs.get("now_playing"), dict)
+    assert ent.device_info is not None
+
+    queue_coord.last_update_success = False
+    assert ent.native_value is None
+
+    queue_coord.last_update_success = True
+    queue_coord.data = "bad"  # type: ignore[assignment]
+    assert ent.native_value is None
+    assert ent.extra_state_attributes == {}
+
+    queue_coord.data = {"ok": True, "queue": "bad"}  # type: ignore[assignment]
     assert ent.native_value is None

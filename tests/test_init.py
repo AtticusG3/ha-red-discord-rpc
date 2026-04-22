@@ -21,6 +21,7 @@ from custom_components.red_discord_rpc.const import (
     ATTR_SELF_MUTE,
     CONF_AUDIODB_ENABLE,
     FULL_HA_RED_RPC_METHODS,
+    SERVICE_BUMPPLAY,
     SERVICE_DISCONNECT,
     SERVICE_ENQUEUE,
     SERVICE_PAUSE,
@@ -106,6 +107,15 @@ async def test_async_setup_entry_registers_services(
         return_response=True,
     )
     assert res["ok"] is True
+
+    bump = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_BUMPPLAY,
+        {ATTR_QUERY: "play now"},
+        blocking=True,
+        return_response=True,
+    )
+    assert bump["ok"] is True
 
     res2 = await hass.services.async_call(
         DOMAIN,
@@ -420,6 +430,7 @@ async def test_service_config_entry_id_wrong_domain(
     "service,extra,fail_method",
     [
         (SERVICE_ENQUEUE, {ATTR_QUERY: "q"}, "HAREDRPC__ENQUEUE"),
+        (SERVICE_BUMPPLAY, {ATTR_QUERY: "q"}, "HAREDRPC__BUMPPLAY"),
         (SERVICE_PAUSE, {}, "HAREDRPC__PAUSE"),
         (SERVICE_PLAYLIST_START, {ATTR_PLAYLIST_NAME: "pl"}, "HAREDRPC__PLAYLIST_START"),
         (
@@ -470,6 +481,7 @@ async def test_service_red_rpc_error_other_handlers(
             raise RedRpcError("svc-fail")
         if method in (
             "HAREDRPC__PLAY",
+            "HAREDRPC__BUMPPLAY",
             "HAREDRPC__ENQUEUE",
             "HAREDRPC__PAUSE",
             "HAREDRPC__PLAYLIST_START",

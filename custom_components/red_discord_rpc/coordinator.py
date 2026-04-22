@@ -8,6 +8,7 @@ from datetime import timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .audiodb import async_fetch_album_art_url, normalize_display_metadata
 from .const import DOMAIN, FULL_HA_RED_RPC_METHODS
@@ -36,6 +37,7 @@ class RedRpcQueueCoordinator(DataUpdateCoordinator[dict | None]):
         self.rpc_method_names = None
         self.media_image_url: str | None = None
         self._track_art_fingerprint: str | None = None
+        self.last_queue_poll_utc = None
 
     @property
     def effective_rpc_methods(self) -> frozenset[str]:
@@ -58,6 +60,7 @@ class RedRpcQueueCoordinator(DataUpdateCoordinator[dict | None]):
             raise UpdateFailed(f"Red RPC queue failed: {err}") from err
         if not isinstance(result, dict):
             raise UpdateFailed("Invalid queue response from Red")
+        self.last_queue_poll_utc = dt_util.utcnow()
         await self._async_sync_audiodb_art(result)
         return result
 

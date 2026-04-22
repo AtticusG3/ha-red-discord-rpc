@@ -40,6 +40,7 @@ class HARedRPC(commands.Cog):
         self.bot = bot
         self._rpc_methods: List[Any] = [
             self._play,
+            self._bumpplay,
             self._enqueue,
             self._pause,
             self._queue,
@@ -54,6 +55,7 @@ class HARedRPC(commands.Cog):
             self._queue_clear,
             self._shuffle,
             self._repeat,
+            self._seek,
             self._volume,
             self._voice_state,
         ]
@@ -163,7 +165,12 @@ class HARedRPC(commands.Cog):
 
             await self.bot.invoke(ctx)
             if ctx.command_failed:
-                return {"ok": False, "error": "command_failed"}
+                return {
+                    "ok": False,
+                    "error": "command_failed",
+                    "detail": command_body,
+                    "invoked_with": getattr(ctx, "invoked_with", None),
+                }
             return {"ok": True}
         except commands.CommandError as exc:
             log.exception("HA RPC command error")
@@ -198,7 +205,7 @@ class HARedRPC(commands.Cog):
         """
         if not query or not str(query).strip():
             return {"ok": False, "error": "empty_query"}
-        body = f"play {query.strip()}"
+        body = f"play {self._quote_arg(query.strip())}"
         return await self._invoke_as_user(guild_id, channel_id, actor_user_id, body)
 
     async def _enqueue(
@@ -212,6 +219,21 @@ class HARedRPC(commands.Cog):
         Add to queue (same behavior as Audio ``[p]play`` for new items).
         """
         return await self._play(guild_id, channel_id, query, actor_user_id)
+
+    async def _bumpplay(
+        self,
+        guild_id: int,
+        channel_id: int,
+        query: str,
+        actor_user_id: int,
+    ) -> Dict[str, Any]:
+        """
+        Start a track immediately using Audio ``[p]bumpplay``.
+        """
+        if not query or not str(query).strip():
+            return {"ok": False, "error": "empty_query"}
+        body = f"bumpplay {self._quote_arg(query.strip())}"
+        return await self._invoke_as_user(guild_id, channel_id, actor_user_id, body)
 
     async def _pause(
         self,
@@ -317,6 +339,22 @@ class HARedRPC(commands.Cog):
             guild_id, channel_id, actor_user_id, f"volume {vol}"
         )
 
+    async def _seek(
+        self,
+        guild_id: int,
+        channel_id: int,
+        actor_user_id: int,
+        position_seconds: Any,
+    ) -> Dict[str, Any]:
+        """Seek relative to current position (``[p]seek <+/-seconds>``)."""
+        try:
+            seconds = int(float(position_seconds))
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "invalid_seek_position"}
+        return await self._invoke_as_user(
+            guild_id, channel_id, actor_user_id, f"seek {seconds}"
+        )
+
     async def _voice_state(
         self,
         guild_id: int,
@@ -413,6 +451,7 @@ class HARedRPC(commands.Cog):
             "paused": player.paused,
             "now_playing": None,
             "queue": [],
+            "position_ms": getattr(player, "position", None),
             "guild_name": guild_name,
             "voice_channel_name": voice_channel_name,
             "voice_channel_id": voice_channel_id,
