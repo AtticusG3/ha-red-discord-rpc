@@ -19,12 +19,14 @@ SERVICE_ENQUEUE = "enqueue"
 SERVICE_PAUSE = "pause"
 SERVICE_QUEUE = "queue"
 SERVICE_PLAYLIST_START = "playlist_start"
+SERVICE_PLAYLIST_SAVE_START = "playlist_save_start"
 SERVICE_SUMMON = "summon"
 SERVICE_DISCONNECT = "disconnect"
 SERVICE_VOICE_STATE = "voice_state"
 
 ATTR_QUERY = "query"
 ATTR_PLAYLIST_NAME = "playlist_name"
+ATTR_PLAYLIST_URL = "playlist_url"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_SELF_MUTE = "self_mute"
 ATTR_SELF_DEAF = "self_deaf"
@@ -39,6 +41,7 @@ LEGACY_HA_RED_RPC_METHODS = frozenset(
         "HAREDRPC__QUEUE",
         "HAREDRPC__PLAYLIST_LIST",
         "HAREDRPC__PLAYLIST_START",
+        "HAREDRPC__PLAYLIST_SAVE_START",
         "HAREDRPC__SUMMON",
         "HAREDRPC__DISCONNECT",
         "HAREDRPC__VOICE_STATE",

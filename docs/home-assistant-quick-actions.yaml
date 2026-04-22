@@ -1,0 +1,38 @@
+input_text:
+  red_song_query:
+    name: Red song query
+    max: 255
+  red_playlist_url:
+    name: Red playlist URL
+    max: 512
+
+script:
+  red_play_song_from_input:
+    alias: Red - Play song from input
+    sequence:
+      - service: red_discord_rpc.play
+        data:
+          query: "{{ states('input_text.red_song_query') }}"
+
+  red_save_and_start_playlist_from_input:
+    alias: Red - Save and start playlist from input
+    sequence:
+      - service: red_discord_rpc.playlist_save_start
+        data:
+          playlist_url: "{{ states('input_text.red_playlist_url') }}"
+
+  red_play_song_from_voice:
+    alias: Red - Play song from voice text
+    description: Use this as a target script from Assist/intent pipelines.
+    fields:
+      query:
+        name: Song name
+        description: Song text captured from voice.
+        example: daft punk harder better faster stronger
+        required: true
+        selector:
+          text: {}
+    sequence:
+      - service: red_discord_rpc.play
+        data:
+          query: "{{ query }}"

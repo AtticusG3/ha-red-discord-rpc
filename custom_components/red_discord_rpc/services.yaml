@@ -58,6 +58,19 @@ playlist_start:
       selector:
         text: {}
 
+playlist_save_start:
+  name: Playlist save and start
+  description: Save a YouTube or Spotify playlist URL to guild playlists and start it.
+  fields:
+    playlist_url:
+      required: true
+      selector:
+        text: {}
+    config_entry_id:
+      required: false
+      selector:
+        text: {}
+
 summon:
   name: Summon
   description: Join the actor's voice channel (Red Audio [p]summon).

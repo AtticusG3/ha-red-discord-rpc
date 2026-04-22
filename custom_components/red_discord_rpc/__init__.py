@@ -16,6 +16,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     ATTR_CONFIG_ENTRY_ID,
     ATTR_PLAYLIST_NAME,
+    ATTR_PLAYLIST_URL,
     ATTR_QUERY,
     ATTR_SELF_DEAF,
     ATTR_SELF_MUTE,
@@ -24,6 +25,7 @@ from .const import (
     SERVICE_ENQUEUE,
     SERVICE_PAUSE,
     SERVICE_PLAY,
+    SERVICE_PLAYLIST_SAVE_START,
     SERVICE_PLAYLIST_START,
     SERVICE_QUEUE,
     SERVICE_SUMMON,
@@ -51,6 +53,10 @@ SERVICE_PLAY_SCHEMA = SERVICE_BASE_SCHEMA.extend(
 
 SERVICE_PLAYLIST_SCHEMA = SERVICE_BASE_SCHEMA.extend(
     {vol.Required(ATTR_PLAYLIST_NAME): cv.string}
+)
+
+SERVICE_PLAYLIST_SAVE_START_SCHEMA = SERVICE_BASE_SCHEMA.extend(
+    {vol.Required(ATTR_PLAYLIST_URL): cv.string}
 )
 
 SERVICE_VOICE_STATE_SCHEMA = SERVICE_BASE_SCHEMA.extend(
@@ -201,6 +207,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 await playlist_coord.async_request_refresh()
         return result if isinstance(result, dict) else {"result": result}
 
+    async def handle_playlist_save_start(call: ServiceCall) -> dict[str, Any]:
+        ent = await _async_get_entry(hass, call)
+        p = get_rpc_params(ent)
+        try:
+            result = await rpc_call(
+                p["host"],
+                p["port"],
+                "HAREDRPC__PLAYLIST_SAVE_START",
+                [
+                    p["guild_id"],
+                    p["channel_id"],
+                    call.data[ATTR_PLAYLIST_URL],
+                    p["actor_id"],
+                ],
+                timeout=300.0,
+            )
+        except RedRpcError as err:
+            _LOGGER.error("HAREDRPC__PLAYLIST_SAVE_START failed: %s", err)
+            return {"ok": False, "error": str(err)}
+        if isinstance(result, dict) and result.get("ok", True):
+            playlist_coord = hass.data.get(_PLAYLIST_COORDINATORS, {}).get(ent.entry_id)
+            if playlist_coord is not None:
+                await playlist_coord.async_request_refresh()
+        return result if isinstance(result, dict) else {"result": result}
+
     async def handle_summon(call: ServiceCall) -> dict[str, Any]:
         ent = await _async_get_entry(hass, call)
         p = get_rpc_params(ent)
@@ -292,6 +323,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         hass.services.async_register(
             DOMAIN,
+            SERVICE_PLAYLIST_SAVE_START,
+            handle_playlist_save_start,
+            schema=SERVICE_PLAYLIST_SAVE_START_SCHEMA,
+            supports_response=SupportsResponse.OPTIONAL,
+        )
+        hass.services.async_register(
+            DOMAIN,
             SERVICE_SUMMON,
             handle_summon,
             schema=SERVICE_BASE_SCHEMA,
@@ -345,6 +383,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             SERVICE_PAUSE,
             SERVICE_QUEUE,
             SERVICE_PLAYLIST_START,
+            SERVICE_PLAYLIST_SAVE_START,
             SERVICE_SUMMON,
             SERVICE_DISCONNECT,
             SERVICE_VOICE_STATE,

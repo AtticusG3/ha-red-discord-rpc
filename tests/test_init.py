@@ -15,6 +15,7 @@ from custom_components.red_discord_rpc import DOMAIN, async_setup
 from custom_components.red_discord_rpc.const import (
     ATTR_CONFIG_ENTRY_ID,
     ATTR_PLAYLIST_NAME,
+    ATTR_PLAYLIST_URL,
     ATTR_QUERY,
     ATTR_SELF_DEAF,
     ATTR_SELF_MUTE,
@@ -24,6 +25,7 @@ from custom_components.red_discord_rpc.const import (
     SERVICE_ENQUEUE,
     SERVICE_PAUSE,
     SERVICE_PLAY,
+    SERVICE_PLAYLIST_SAVE_START,
     SERVICE_PLAYLIST_START,
     SERVICE_QUEUE,
     SERVICE_SUMMON,
@@ -151,6 +153,15 @@ async def test_async_setup_entry_registers_services(
         return_response=True,
     )
     assert res8["ok"] is True
+
+    res9 = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_PLAYLIST_SAVE_START,
+        {ATTR_PLAYLIST_URL: "https://open.spotify.com/playlist/abc"},
+        blocking=True,
+        return_response=True,
+    )
+    assert res9["ok"] is True
 
 
 @pytest.mark.asyncio
@@ -411,6 +422,11 @@ async def test_service_config_entry_id_wrong_domain(
         (SERVICE_ENQUEUE, {ATTR_QUERY: "q"}, "HAREDRPC__ENQUEUE"),
         (SERVICE_PAUSE, {}, "HAREDRPC__PAUSE"),
         (SERVICE_PLAYLIST_START, {ATTR_PLAYLIST_NAME: "pl"}, "HAREDRPC__PLAYLIST_START"),
+        (
+            SERVICE_PLAYLIST_SAVE_START,
+            {ATTR_PLAYLIST_URL: "https://open.spotify.com/playlist/abc"},
+            "HAREDRPC__PLAYLIST_SAVE_START",
+        ),
         (SERVICE_SUMMON, {}, "HAREDRPC__SUMMON"),
         (SERVICE_DISCONNECT, {}, "HAREDRPC__DISCONNECT"),
         (
@@ -457,6 +473,7 @@ async def test_service_red_rpc_error_other_handlers(
             "HAREDRPC__ENQUEUE",
             "HAREDRPC__PAUSE",
             "HAREDRPC__PLAYLIST_START",
+            "HAREDRPC__PLAYLIST_SAVE_START",
             "HAREDRPC__SUMMON",
             "HAREDRPC__DISCONNECT",
             "HAREDRPC__VOICE_STATE",
@@ -539,3 +556,45 @@ async def test_unload_skips_coordinator_shutdown_when_runtime_missing(
     await hass.async_block_till_done()
     entry.runtime_data = None
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.asyncio
+async def test_service_playlist_save_start_refreshes_playlist_coordinator(
+    hass: HomeAssistant, mock_rpc_call: AsyncMock
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="T", data=_entry_data())
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    playlist_coord = hass.data["red_discord_rpc_playlist_coordinators"][entry.entry_id]
+    playlist_coord.async_request_refresh = AsyncMock()  # type: ignore[assignment]
+
+    async def route(
+        host: str,
+        port: int,
+        method: str,
+        params: object | None = None,
+        *,
+        timeout: float = 120.0,
+    ) -> dict | list[str]:
+        if method == "GET_METHODS":
+            return list(FULL_HA_RED_RPC_METHODS)
+        if method == "HAREDRPC__QUEUE":
+            return {"ok": True, "paused": False, "now_playing": None, "queue": []}
+        if method == "HAREDRPC__PLAYLIST_LIST":
+            return {"ok": True, "playlists": []}
+        if method == "HAREDRPC__PLAYLIST_SAVE_START":
+            return {"ok": True, "saved_name": "My List", "started": True}
+        raise AssertionError(method)
+
+    mock_rpc_call.side_effect = route
+    res = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_PLAYLIST_SAVE_START,
+        {ATTR_PLAYLIST_URL: "https://open.spotify.com/playlist/abc"},
+        blocking=True,
+        return_response=True,
+    )
+    assert res["ok"] is True
+    assert playlist_coord.async_request_refresh.await_count == 1

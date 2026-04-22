@@ -112,6 +112,34 @@ If you like the current queue:
 
 ---
 
+## Home Assistant quick actions
+
+If your server admin connected Home Assistant to this Red bot, you can trigger the same music actions without typing Discord commands.
+
+### Play by song name (typed or voice)
+
+- Type a song name into a Home Assistant text input and run an automation/script that calls `red_discord_rpc.play` with `query: "{{ states('input_text.red_song_query') }}"`.
+- For voice, create an Assist sentence or intent script that captures free text and passes it to `red_discord_rpc.play` as `query`.
+- The bot behavior is the same as `!play <text>`: it will search and start playback in your voice context.
+
+### Save and start a playlist from URL
+
+- Paste a YouTube or Spotify playlist URL in Home Assistant and call `red_discord_rpc.playlist_save_start` with `playlist_url`.
+- The integration saves in guild scope (server playlists) and starts the new saved playlist immediately.
+- If the playlist name already exists in guild scope, it auto-saves as `Name (2)`, `Name (3)`, and so on.
+
+Example service call payload:
+
+```yaml
+service: red_discord_rpc.playlist_save_start
+data:
+  playlist_url: https://open.spotify.com/playlist/xxxxxxxxxxxxxxxxxxxxxx
+```
+
+Full copy-paste helper + script examples are in `docs/home-assistant-quick-actions.yaml`.
+
+---
+
 ## If something goes wrong
 
 - **Bot does not join voice**: you must be in a voice channel; check permissions (bot needs **Connect** and **Speak**).

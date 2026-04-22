@@ -13,9 +13,11 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
+import re
 from copy import copy
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import parse_qs, urlparse
 
 import discord
 import lavalink
@@ -28,6 +30,7 @@ from redbot.core.data_manager import cog_data_path
 log = logging.getLogger("red.cogs.ha_red_rpc")
 
 MAX_COMMAND_LEN = 2000
+_NAME_SANITIZE_RE = re.compile(r"[^A-Za-z0-9 _().\-\[\]]+")
 
 
 class HARedRPC(commands.Cog):
@@ -42,6 +45,7 @@ class HARedRPC(commands.Cog):
             self._queue,
             self._playlist_list,
             self._playlist_start,
+            self._playlist_save_start,
             self._stop,
             self._skip,
             self._previous,
@@ -424,6 +428,82 @@ class HARedRPC(commands.Cog):
             out["queue"].append(track_dict(t))
         return out
 
+    @staticmethod
+    def _quote_arg(value: str) -> str:
+        escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+        return f'"{escaped}"'
+
+    @staticmethod
+    def _sanitize_playlist_name(raw_name: str) -> str:
+        cleaned = _NAME_SANITIZE_RE.sub(" ", raw_name).strip()
+        cleaned = re.sub(r"\s+", " ", cleaned)
+        if not cleaned:
+            return "Imported Playlist"
+        return cleaned[:100]
+
+    @staticmethod
+    def _name_with_suffix(base: str, suffix_index: int) -> str:
+        if suffix_index <= 1:
+            return base
+        return f"{base} ({suffix_index})"
+
+    @staticmethod
+    def _base_name_from_url(url_text: str) -> str:
+        parsed = urlparse(url_text)
+        host = parsed.netloc.lower()
+        query = parse_qs(parsed.query)
+        if "youtube.com" in host or "youtu.be" in host:
+            list_id = (query.get("list") or [""])[0].strip()
+            if list_id:
+                return f"YouTube {list_id}"
+            return "YouTube Playlist"
+        if "spotify.com" in host:
+            path_bits = [p for p in parsed.path.split("/") if p]
+            if len(path_bits) >= 2 and path_bits[0] in {"playlist", "album"}:
+                source_type = path_bits[0].capitalize()
+                source_id = path_bits[1]
+                return f"Spotify {source_type} {source_id}"
+            return "Spotify Playlist"
+        for key in ("name", "title"):
+            val = (query.get(key) or [""])[0].strip()
+            if val:
+                return val
+        return "Imported Playlist"
+
+    async def _invoke_or_error(
+        self,
+        guild_id: int,
+        channel_id: int,
+        actor_user_id: int,
+        command_body: str,
+    ) -> Dict[str, Any]:
+        result = await self._invoke_as_user(guild_id, channel_id, actor_user_id, command_body)
+        if not result.get("ok", False):
+            return result
+        return {"ok": True}
+
+    async def _save_playlist_guild(
+        self,
+        guild_id: int,
+        channel_id: int,
+        actor_user_id: int,
+        playlist_name: str,
+        playlist_url: str,
+    ) -> Dict[str, Any]:
+        name_q = self._quote_arg(playlist_name)
+        url_q = self._quote_arg(playlist_url)
+        command_variants = (
+            f"playlist save guild {name_q} {url_q}",
+            f"playlist save {name_q} {url_q}",
+        )
+        last_error: Dict[str, Any] | None = None
+        for body in command_variants:
+            result = await self._invoke_as_user(guild_id, channel_id, actor_user_id, body)
+            if result.get("ok", False):
+                return {"ok": True}
+            last_error = result
+        return last_error or {"ok": False, "error": "playlist_save_failed"}
+
     async def _playlist_start(
         self,
         guild_id: int,
@@ -452,6 +532,74 @@ class HARedRPC(commands.Cog):
         else:
             body = f"playlist start {name}"
         return await self._invoke_as_user(guild_id, channel_id, actor_user_id, body)
+
+    async def _playlist_save_start(
+        self,
+        guild_id: int,
+        channel_id: int,
+        playlist_url: str,
+        actor_user_id: int,
+    ) -> Dict[str, Any]:
+        """
+        Save a playlist URL to guild playlists and start playback immediately.
+
+        Attempts source-based naming from URL hints, then applies ``(n)`` suffixes
+        when a guild playlist of the same name already exists.
+        """
+        if not playlist_url or not str(playlist_url).strip():
+            return {"ok": False, "error": "empty_playlist_url"}
+        source_url = str(playlist_url).strip()
+        parsed = urlparse(source_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return {"ok": False, "error": "invalid_playlist_url", "detail": source_url}
+
+        inventory = await self._playlist_list(guild_id, actor_user_id)
+        existing_names: set[str] = set()
+        if inventory.get("ok", False):
+            for entry in inventory.get("playlists", []):
+                if not isinstance(entry, dict):
+                    continue
+                if str(entry.get("scope", "")).strip().lower() != "guild":
+                    continue
+                name = str(entry.get("name", "")).strip().lower()
+                if name:
+                    existing_names.add(name)
+
+        base_name = self._sanitize_playlist_name(self._base_name_from_url(source_url))
+        pick_index = 1
+        candidate_name = base_name
+        while candidate_name.lower() in existing_names:
+            pick_index += 1
+            candidate_name = self._name_with_suffix(base_name, pick_index)
+
+        save_result = await self._save_playlist_guild(
+            guild_id,
+            channel_id,
+            actor_user_id,
+            candidate_name,
+            source_url,
+        )
+        if not save_result.get("ok", False):
+            return save_result
+
+        stop_result = await self._invoke_or_error(
+            guild_id, channel_id, actor_user_id, "stop"
+        )
+        if not stop_result.get("ok", False):
+            return stop_result
+
+        start_result = await self._playlist_start(
+            guild_id, channel_id, candidate_name, actor_user_id
+        )
+        if not start_result.get("ok", False):
+            return start_result
+
+        return {
+            "ok": True,
+            "saved_name": candidate_name,
+            "source_url": source_url,
+            "started": True,
+        }
 
     async def _playlist_list(self, guild_id: int, actor_user_id: int) -> Dict[str, Any]:
         """
