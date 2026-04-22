@@ -1,4 +1,4 @@
-"""The Red Discord RPC integration (Red-DiscordBot JSON-RPC over WebSocket)."""
+"""The RedBot Media Player integration (Red-DiscordBot JSON-RPC over WebSocket)."""
 
 from __future__ import annotations
 
@@ -73,15 +73,15 @@ async def _async_get_entry(hass: HomeAssistant, call: ServiceCall) -> ConfigEntr
     if entry_id:
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.domain != DOMAIN:
-            raise HomeAssistantError("Invalid config_entry_id for red_discord_rpc")
+            raise HomeAssistantError("Invalid config_entry_id for redbot_media_player")
         return entry
     entries = hass.config_entries.async_entries(DOMAIN)
     if len(entries) == 1:
         return entries[0]
     if not entries:
-        raise HomeAssistantError("No Red Discord RPC integration configured")
+        raise HomeAssistantError("No RedBot Media Player integration configured")
     raise HomeAssistantError(
-        "Multiple red_discord_rpc entries: set config_entry_id in service data"
+        "Multiple redbot_media_player entries: set config_entry_id in service data"
     )
 
 
@@ -91,7 +91,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Red Discord RPC from a config entry."""
+    """Set up RedBot Media Player from a config entry."""
     coordinator = RedRpcQueueCoordinator(hass, entry)
     playlist_coordinator = RedRpcPlaylistCoordinator(hass, entry)
     p = get_rpc_params(entry)

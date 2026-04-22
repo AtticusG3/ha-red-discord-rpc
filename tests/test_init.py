@@ -11,8 +11,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.red_discord_rpc import DOMAIN, async_setup
-from custom_components.red_discord_rpc.const import (
+from custom_components.redbot_media_player import DOMAIN, async_setup
+from custom_components.redbot_media_player.const import (
     ATTR_CONFIG_ENTRY_ID,
     ATTR_PLAYLIST_NAME,
     ATTR_PLAYLIST_URL,
@@ -178,7 +178,7 @@ async def test_async_setup_entry_registers_services(
 async def test_service_play_red_rpc_error(
     hass: HomeAssistant, mock_rpc_call: object
 ) -> None:
-    from custom_components.red_discord_rpc.rpc import RedRpcError
+    from custom_components.redbot_media_player.rpc import RedRpcError
 
     entry = MockConfigEntry(domain=DOMAIN, title="T", data=_entry_data())
     entry.add_to_hass(hass)
@@ -253,7 +253,7 @@ async def test_service_no_entries_raises(
         return real_entries(domain)
 
     with patch.object(hass.config_entries, "async_entries", fake_entries):
-        with pytest.raises(HomeAssistantError, match="No Red Discord RPC"):
+        with pytest.raises(HomeAssistantError, match="No RedBot Media Player"):
             await hass.services.async_call(
                 DOMAIN, SERVICE_PLAY, {ATTR_QUERY: "q"}, blocking=True
             )
@@ -456,7 +456,7 @@ async def test_service_red_rpc_error_other_handlers(
     fail_method: str,
 ) -> None:
     """Each service handler returns ok False when its RPC call fails."""
-    from custom_components.red_discord_rpc.rpc import RedRpcError
+    from custom_components.redbot_media_player.rpc import RedRpcError
 
     async def route(
         host: str,
@@ -511,7 +511,7 @@ async def test_service_queue_red_rpc_error(
     hass: HomeAssistant, mock_rpc_call: object
 ) -> None:
     """Queue service uses HAREDRPC__QUEUE; fail on second call (service)."""
-    from custom_components.red_discord_rpc.rpc import RedRpcError
+    from custom_components.redbot_media_player.rpc import RedRpcError
 
     q_calls = 0
 
@@ -544,7 +544,7 @@ async def test_service_queue_red_rpc_error(
     entry = MockConfigEntry(domain=DOMAIN, title="T", data=_entry_data())
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.red_discord_rpc.coordinator.SCAN_INTERVAL",
+        "custom_components.redbot_media_player.coordinator.SCAN_INTERVAL",
         timedelta(days=1),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -579,7 +579,7 @@ async def test_service_playlist_save_start_refreshes_playlist_coordinator(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    playlist_coord = hass.data["red_discord_rpc_playlist_coordinators"][entry.entry_id]
+    playlist_coord = hass.data["redbot_media_player_playlist_coordinators"][entry.entry_id]
     playlist_coord.async_request_refresh = AsyncMock()  # type: ignore[assignment]
 
     async def route(

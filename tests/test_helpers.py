@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.red_discord_rpc.const import (
+from custom_components.redbot_media_player.const import (
     CONF_ACTOR_USER_ID,
     CONF_AUDIODB_API_KEY,
     CONF_AUDIODB_ENABLE,
@@ -13,7 +13,7 @@ from custom_components.red_discord_rpc.const import (
     CONF_HOST,
     CONF_PORT,
 )
-from custom_components.red_discord_rpc.helpers import get_audiodb_config, get_rpc_params
+from custom_components.redbot_media_player.helpers import get_audiodb_config, get_rpc_params
 
 
 def test_get_rpc_params() -> None:

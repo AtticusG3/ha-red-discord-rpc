@@ -151,9 +151,9 @@ class RedDiscordPlaylistButton(CoordinatorEntity[RedRpcPlaylistCoordinator], But
                 detail = stop_result.get("detail")
                 err = stop_result.get("error", "command_failed")
                 if detail is None:
-                    raise HomeAssistantError(f"Red Discord RPC stop failed: {err}")
+                    raise HomeAssistantError(f"RedBot Media Player stop failed: {err}")
                 raise HomeAssistantError(
-                    f"Red Discord RPC stop failed: {err} ({detail})"
+                    f"RedBot Media Player stop failed: {err} ({detail})"
                 )
 
             start_result = await rpc_call(
@@ -164,13 +164,13 @@ class RedDiscordPlaylistButton(CoordinatorEntity[RedRpcPlaylistCoordinator], But
                 timeout=300.0,
             )
         except RedRpcError as err:
-            raise HomeAssistantError(f"Red Discord RPC: {err}") from err
+            raise HomeAssistantError(f"RedBot Media Player: {err}") from err
         if isinstance(start_result, dict) and not start_result.get("ok", True):
             detail = start_result.get("detail")
             err = start_result.get("error", "command_failed")
             if detail is None:
-                raise HomeAssistantError(f"Red Discord RPC playlist start failed: {err}")
+                raise HomeAssistantError(f"RedBot Media Player playlist start failed: {err}")
             raise HomeAssistantError(
-                f"Red Discord RPC playlist start failed: {err} ({detail})"
+                f"RedBot Media Player playlist start failed: {err} ({detail})"
             )
         await self.coordinator.async_request_refresh()

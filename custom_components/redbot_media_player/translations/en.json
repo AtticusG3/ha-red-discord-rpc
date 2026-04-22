@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Red Discord RPC",
+        "title": "RedBot Media Player",
         "description": "Connect to Red-DiscordBot JSON-RPC over WebSocket. Red must run with --rpc (default port 6133). Load the ha_red_rpc cog and Audio.",
         "data": {
           "host": "Host",

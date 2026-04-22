@@ -8,7 +8,7 @@ The format is based on Keep a Changelog.
 
 ### Added
 
-- Home Assistant custom integration for Red Discord RPC service control.
+- Home Assistant custom integration for RedBot Media Player service control.
 - Red cog support via `ha_red_rpc` for RPC method exposure.
 - Playlist helpers and Home Assistant service wiring docs.
 

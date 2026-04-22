@@ -1,6 +1,6 @@
-"""Constants for Red Discord RPC integration."""
+"""Constants for RedBot Media Player integration."""
 
-DOMAIN = "red_discord_rpc"
+DOMAIN = "redbot_media_player"
 
 CONF_HOST = "host"
 CONF_PORT = "port"

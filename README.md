@@ -1,18 +1,19 @@
-# Home Assistant + Red Discord RPC (Beginner Guide)
+# Home Assistant + RedBot Media Player (Beginner Guide)
 
 Control your Red-DiscordBot music playback from Home Assistant.
 
-This project has two parts that work together:
+This ecosystem now has three repositories that work together:
 
-- A Home Assistant custom integration: `custom_components/red_discord_rpc`
-- A Red cog that exposes RPC methods: `cogs/ha_red_rpc`
+- Home Assistant integration repo: [`AtticusG3/redbot-media-player-homeassistant`](https://github.com/AtticusG3/redbot-media-player-homeassistant)
+- Red cog repo: [`AtticusG3/redbot-media-player-cog`](https://github.com/AtticusG3/redbot-media-player-cog)
+- Home Assistant add-on repo: [`AtticusG3/redBot-hass`](https://github.com/AtticusG3/redBot-hass)
 
 If you are using the Red add-on from [`AtticusG3/redBot-hass`](https://github.com/AtticusG3/redBot-hass), this guide is for you.
 
 ## What you can do
 
-- Play songs by name from Home Assistant with immediate start (`red_discord_rpc.bumpplay`)
-- Save and start YouTube/Spotify playlists from a URL (`red_discord_rpc.playlist_save_start`)
+- Play songs by name from Home Assistant with immediate start (`redbot_media_player.bumpplay`)
+- Save and start YouTube/Spotify playlists from a URL (`redbot_media_player.playlist_save_start`)
 - Control pause, queue, next/previous, volume, summon/disconnect, and more
 
 ## Prerequisites
@@ -26,18 +27,21 @@ Before setup, confirm:
 5. Red is running with RPC enabled (`--rpc`).
    - In `redBot-hass`, this is normally enabled by default via `extra_args`.
 
-## Step 1: Install this Home Assistant integration
+## Step 1: Install the Home Assistant integration
 
-Copy this folder into your Home Assistant config:
+Preferred: install through HACS from the `redbot-media-player-homeassistant` repository.
 
-- Source: `custom_components/red_discord_rpc`
-- Destination: `<HA config>/custom_components/red_discord_rpc`
+Manual fallback:
 
-Then restart Home Assistant.
+- Source: `custom_components/redbot_media_player`
+- Destination: `<HA config>/custom_components/redbot_media_player`
+- Restart Home Assistant.
 
-## Step 2: Install the `ha_red_rpc` cog using Samba
+## Step 2: Install the `ha_red_rpc` cog
 
-This is the beginner-friendly path using your network share:
+If you are using the `redBot-hass` add-on, the cog is now bundled and seeded automatically by default.
+
+Manual fallback (Samba/local path) if needed:
 
 1. In Windows File Explorer, open:
    - `\\homeassistant\share\`
@@ -64,7 +68,7 @@ Notes:
 ## Step 3: Add the integration in Home Assistant UI
 
 1. Go to **Settings > Devices & Services > Add Integration**.
-2. Search for **Red Discord RPC**.
+2. Search for **RedBot Media Player**.
 3. Enter:
    - `host`: usually `127.0.0.1` (same host) or your configured bridge/host target
    - `port`: `6133` (default)
@@ -76,8 +80,8 @@ Notes:
 
 In Home Assistant **Developer Tools > Services**, call:
 
-- `red_discord_rpc.bumpplay` with `query: never gonna give you up`
-- `red_discord_rpc.queue` to verify queue data
+- `redbot_media_player.bumpplay` with `query: never gonna give you up`
+- `redbot_media_player.queue` to verify queue data
 
 If those work, your setup is complete.
 
@@ -127,7 +131,7 @@ Open Assist in Home Assistant and say:
 
 - "play never gonna give you up on discord"
 
-This should route to your script, then call `red_discord_rpc.bumpplay`.
+This should route to your script, then call `redbot_media_player.bumpplay`.
 
 ## Troubleshooting (quick)
 
@@ -144,6 +148,8 @@ This should route to your script, then call `red_discord_rpc.bumpplay`.
 
 ## More detailed docs
 
-- Integration details: `custom_components/red_discord_rpc/README.md`
+- Integration details: `custom_components/redbot_media_player/README.md` (legacy mirror)
+- Canonical integration repo: [`AtticusG3/redbot-media-player-homeassistant`](https://github.com/AtticusG3/redbot-media-player-homeassistant)
+- Canonical cog repo: [`AtticusG3/redbot-media-player-cog`](https://github.com/AtticusG3/redbot-media-player-cog)
 - User/admin music guides: `docs/README.md`
 - Red add-on project: [`AtticusG3/redBot-hass`](https://github.com/AtticusG3/redBot-hass)

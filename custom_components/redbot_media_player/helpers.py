@@ -1,4 +1,4 @@
-"""Shared helpers for Red Discord RPC."""
+"""Shared helpers for RedBot Media Player."""
 
 from __future__ import annotations
 

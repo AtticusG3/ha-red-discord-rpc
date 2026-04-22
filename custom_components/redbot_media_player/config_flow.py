@@ -1,4 +1,4 @@
-"""Config flow for Red Discord RPC."""
+"""Config flow for RedBot Media Player."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ OPTIONS_SCHEMA = vol.Schema(
 
 
 class RedDiscordRpcConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Red Discord RPC."""
+    """Handle a config flow for RedBot Media Player."""
 
     VERSION = 1
 

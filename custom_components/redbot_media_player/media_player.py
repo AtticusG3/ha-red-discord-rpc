@@ -45,8 +45,8 @@ def _raise_on_rpc_result_error(method: str, result: Any) -> None:
     detail = result.get("detail")
     err = result.get("error", "command_failed")
     if detail is None:
-        raise HomeAssistantError(f"Red Discord RPC {method} failed: {err}")
-    raise HomeAssistantError(f"Red Discord RPC {method} failed: {err} ({detail})")
+        raise HomeAssistantError(f"RedBot Media Player {method} failed: {err}")
+    raise HomeAssistantError(f"RedBot Media Player {method} failed: {err} ({detail})")
 
 
 def _supported_features_for_rpc(methods: frozenset[str]) -> MediaPlayerEntityFeature:
@@ -344,7 +344,7 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
             _raise_on_rpc_result_error("HAREDRPC__VOLUME", result)
         except RedRpcError as err:
             _LOGGER.error("volume failed: %s", err)
-            raise HomeAssistantError(f"Red Discord RPC: {err}") from err
+            raise HomeAssistantError(f"RedBot Media Player: {err}") from err
         await self.coordinator.async_request_refresh()
 
     async def async_mute_volume(self, mute: bool) -> None:
@@ -423,7 +423,7 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
             _raise_on_rpc_result_error("HAREDRPC__PLAY", result)
         except RedRpcError as err:
             _LOGGER.error("play_media failed: %s", err)
-            raise HomeAssistantError(f"Red Discord RPC: {err}") from err
+            raise HomeAssistantError(f"RedBot Media Player: {err}") from err
         await self.coordinator.async_request_refresh()
 
     async def _rpc_actor_cmd(self, method: str, extra: list[Any]) -> None:
@@ -440,7 +440,7 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
             _raise_on_rpc_result_error(method, result)
         except RedRpcError as err:
             _LOGGER.error("%s failed: %s", method, err)
-            raise HomeAssistantError(f"Red Discord RPC: {err}") from err
+            raise HomeAssistantError(f"RedBot Media Player: {err}") from err
         await self.coordinator.async_request_refresh()
 
     async def _rpc_pause(self) -> None:
@@ -456,5 +456,5 @@ class RedDiscordMediaPlayer(CoordinatorEntity[RedRpcQueueCoordinator], MediaPlay
             _raise_on_rpc_result_error("HAREDRPC__PAUSE", result)
         except RedRpcError as err:
             _LOGGER.error("pause failed: %s", err)
-            raise HomeAssistantError(f"Red Discord RPC: {err}") from err
+            raise HomeAssistantError(f"RedBot Media Player: {err}") from err
         await self.coordinator.async_request_refresh()
