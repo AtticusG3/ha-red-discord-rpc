@@ -14,13 +14,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.red_discord_rpc.const import DOMAIN, LEGACY_HA_RED_RPC_METHODS
-from custom_components.red_discord_rpc.coordinator import RedRpcQueueCoordinator
-from custom_components.red_discord_rpc.media_player import (
+from custom_components.redbot_media_player.const import DOMAIN, LEGACY_HA_RED_RPC_METHODS
+from custom_components.redbot_media_player.coordinator import RedRpcQueueCoordinator
+from custom_components.redbot_media_player.media_player import (
     RedDiscordMediaPlayer,
     _now_playing,
 )
-from custom_components.red_discord_rpc.rpc import RedRpcError
+from custom_components.redbot_media_player.rpc import RedRpcError
 
 
 def _entry(hass: HomeAssistant) -> MockConfigEntry:
@@ -205,7 +205,7 @@ async def test_media_player_state_paused(
 async def test_media_player_state_unknown_on_failed_update(
     hass: HomeAssistant, mock_rpc_call: object
 ) -> None:
-    from custom_components.red_discord_rpc.rpc import RedRpcError
+    from custom_components.redbot_media_player.rpc import RedRpcError
 
     mock_rpc_call.side_effect = RedRpcError("x")
     entry = _entry(hass)

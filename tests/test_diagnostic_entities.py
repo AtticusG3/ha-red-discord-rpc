@@ -10,20 +10,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.red_discord_rpc.binary_sensor import (
+from custom_components.redbot_media_player.binary_sensor import (
     BINARY_DESCRIPTIONS,
     RedDiscordDiagnosticBinary,
 )
-from custom_components.red_discord_rpc.const import DOMAIN as RPC_DOMAIN
-from custom_components.red_discord_rpc.coordinator import RedRpcQueueCoordinator
-from custom_components.red_discord_rpc.playlist_coordinator import RedRpcPlaylistCoordinator
-from custom_components.red_discord_rpc.sensor import (
+from custom_components.redbot_media_player.const import DOMAIN as RPC_DOMAIN
+from custom_components.redbot_media_player.coordinator import RedRpcQueueCoordinator
+from custom_components.redbot_media_player.playlist_coordinator import RedRpcPlaylistCoordinator
+from custom_components.redbot_media_player.sensor import (
     RedDiscordPlaylistInventorySensor,
     RedDiscordQueueInventorySensor,
     SENSOR_DESCRIPTIONS,
     RedDiscordDiagnosticSensor,
 )
-from custom_components.red_discord_rpc.rpc import RedRpcError
+from custom_components.redbot_media_player.rpc import RedRpcError
 
 
 def _entry_data() -> dict[str, object]:

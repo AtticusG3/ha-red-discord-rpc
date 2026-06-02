@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import aiohttp
 import pytest
 
-from custom_components.red_discord_rpc.audiodb import (
+from custom_components.redbot_media_player.audiodb import (
     async_fetch_album_art_url,
     normalize_display_metadata,
     strip_leading_bracket_tags,
@@ -56,7 +56,7 @@ async def test_fetch_uses_split_when_author_empty(
         }
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -75,7 +75,7 @@ async def test_fetch_returns_none_empty_title(
 ) -> None:
     session = MagicMock()
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
     assert await async_fetch_album_art_url(hass, "2", "Coldplay", "") is None  # type: ignore[arg-type]
@@ -111,7 +111,7 @@ async def test_fetch_retry_search_exception_swallowed(
     session = MagicMock()
     session.get = MagicMock(side_effect=get_side_effect)
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -138,7 +138,7 @@ async def test_fetch_album_when_id_album_missing(
         },
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
     assert (
@@ -167,7 +167,7 @@ async def test_fetch_album_invalid_id_skips_album_call(
         },
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
     assert (
@@ -213,7 +213,7 @@ async def test_fetch_album_http_exception(
     session = MagicMock()
     session.get = MagicMock(side_effect=get_side_effect)
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -244,7 +244,7 @@ async def test_fetch_album_row_missing(
         album_json={"album": None},
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
     assert (
@@ -394,7 +394,7 @@ async def test_fetch_returns_track_thumb_when_present(
         }
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -430,7 +430,7 @@ async def test_fetch_album_when_no_track_thumb(
         },
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -450,7 +450,7 @@ async def test_fetch_returns_none_without_artist(
 ) -> None:
     session = MagicMock()
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
     assert await async_fetch_album_art_url(hass, "2", "", "Yellow") is None  # type: ignore[arg-type]
@@ -481,7 +481,7 @@ async def test_fetch_no_retry_when_split_based_lookup_misses(
     session = MagicMock()
     session.get = MagicMock(side_effect=get_side_effect)
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -508,7 +508,7 @@ async def test_fetch_returns_none_on_http_error(
     session = MagicMock()
     session.get = MagicMock(return_value=cm)
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -546,7 +546,7 @@ async def test_fetch_prefers_album_hq_thumb(
         },
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -572,7 +572,7 @@ async def test_fetch_json_error_on_track_search(
     session = MagicMock()
     session.get = MagicMock(return_value=cm)
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 
@@ -602,7 +602,7 @@ async def test_fetch_skips_album_when_id_invalid(
         },
     )
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.audiodb.async_get_clientsession",
+        "custom_components.redbot_media_player.audiodb.async_get_clientsession",
         MagicMock(return_value=session),
     )
 

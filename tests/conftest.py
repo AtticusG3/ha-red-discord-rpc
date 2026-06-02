@@ -1,4 +1,4 @@
-"""Pytest fixtures for red_discord_rpc."""
+"""Pytest fixtures for redbot_media_player."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def patch_audiodb_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
         return None
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         _no_art,
     )
     yield
@@ -136,12 +136,12 @@ def mock_rpc_call(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
 
     mock = AsyncMock(side_effect=_fake)
     for mod in (
-        "custom_components.red_discord_rpc.rpc.rpc_call",
-        "custom_components.red_discord_rpc.coordinator.rpc_call",
-        "custom_components.red_discord_rpc.playlist_coordinator.rpc_call",
-        "custom_components.red_discord_rpc.rpc_call",
-        "custom_components.red_discord_rpc.media_player.rpc_call",
-        "custom_components.red_discord_rpc.button.rpc_call",
+        "custom_components.redbot_media_player.rpc.rpc_call",
+        "custom_components.redbot_media_player.coordinator.rpc_call",
+        "custom_components.redbot_media_player.playlist_coordinator.rpc_call",
+        "custom_components.redbot_media_player.rpc_call",
+        "custom_components.redbot_media_player.media_player.rpc_call",
+        "custom_components.redbot_media_player.button.rpc_call",
     ):
         monkeypatch.setattr(mod, mock)
     return mock

@@ -118,20 +118,20 @@ If your server admin connected Home Assistant to this Red bot, you can trigger t
 
 ### Play by song name (typed or voice)
 
-- Type a song name into a Home Assistant text input and run an automation/script that calls `red_discord_rpc.bumpplay` with `query: "{{ states('input_text.red_song_query') }}"`.
-- For voice, create an Assist sentence or intent script that captures free text and passes it to `red_discord_rpc.bumpplay` as `query`.
+- Type a song name into a Home Assistant text input and run an automation/script that calls `redbot_media_player.bumpplay` with `query: "{{ states('input_text.red_song_query') }}"`.
+- For voice, create an Assist sentence or intent script that captures free text and passes it to `redbot_media_player.bumpplay` as `query`.
 - This maps to Red `!bumpplay <text>` behavior so the track starts immediately instead of only appending to queue.
 
 ### Save and start a playlist from URL
 
-- Paste a YouTube or Spotify playlist URL in Home Assistant and call `red_discord_rpc.playlist_save_start` with `playlist_url`.
+- Paste a YouTube or Spotify playlist URL in Home Assistant and call `redbot_media_player.playlist_save_start` with `playlist_url`.
 - The integration saves in guild scope (server playlists) and starts the new saved playlist immediately.
 - If the playlist name already exists in guild scope, it auto-saves as `Name (2)`, `Name (3)`, and so on.
 
 Example service call payload:
 
 ```yaml
-service: red_discord_rpc.playlist_save_start
+service: redbot_media_player.playlist_save_start
 data:
   playlist_url: https://open.spotify.com/playlist/xxxxxxxxxxxxxxxxxxxxxx
 ```

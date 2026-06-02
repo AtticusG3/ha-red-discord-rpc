@@ -1,6 +1,6 @@
-# Red Discord RPC (Home Assistant custom integration)
+# RedBot Media Player (Home Assistant custom integration)
 
-Connects Home Assistant to [Red-DiscordBot](https://github.com/Cog-Creators/Red-DiscordBot) using JSON-RPC over WebSocket, matching the `ha_red_rpc` cog in this repo.
+Connects Home Assistant to [Red-DiscordBot](https://github.com/Cog-Creators/Red-DiscordBot) using JSON-RPC over WebSocket, matching the `ha_red_rpc` cog from [`AtticusG3/redbot-media-player-cog`](https://github.com/AtticusG3/redbot-media-player-cog).
 
 ## Requirements
 
@@ -10,14 +10,18 @@ Connects Home Assistant to [Red-DiscordBot](https://github.com/Cog-Creators/Red-
 
 ## Install
 
-1. Copy the `red_discord_rpc` folder into your Home Assistant `config/custom_components/` directory (include `services.yaml`; do not leave a zero-byte `services.yaml` or Home Assistant may log a load error).
+Primary install path: use the standalone repo [`AtticusG3/redbot-media-player-homeassistant`](https://github.com/AtticusG3/redbot-media-player-homeassistant) via HACS.
+
+Legacy/manual path (this mirror copy):
+
+1. Copy the `redbot_media_player` folder into your Home Assistant `config/custom_components/` directory (include `services.yaml`; do not leave a zero-byte `services.yaml` or Home Assistant may log a load error).
 2. Restart Home Assistant.
-3. **Settings** → **Devices & services** → **Add integration** → **Red Discord RPC** (or add via UI search).
+3. **Settings** → **Devices & services** → **Add integration** → **RedBot Media Player** (or add via UI search).
 4. Enter host (usually `127.0.0.1`), port, guild ID, text channel ID, and actor user ID (same semantics as `scripts/ha_red_rpc_test.py`).
 
 ## Services
 
-Domain `red_discord_rpc`:
+Domain `redbot_media_player`:
 
 | Service | Data |
 | -------- | ------ |
@@ -55,7 +59,7 @@ If you are new to Home Assistant, this section walks through exactly where to cl
 2. Click **Create script** -> **Start with an empty script**.
 3. Create script: **Red - Play song now from input**
    - Add action -> **Call service**
-   - Service: `red_discord_rpc.bumpplay`
+   - Service: `redbot_media_player.bumpplay`
    - Service data:
 
 ```yaml
@@ -64,7 +68,7 @@ query: "{{ states('input_text.red_song_query') }}"
 
 1. Create script: **Red - Save and start playlist from input**
    - Add action -> **Call service**
-   - Service: `red_discord_rpc.playlist_save_start`
+   - Service: `redbot_media_player.playlist_save_start`
    - Service data:
 
 ```yaml
@@ -73,7 +77,7 @@ playlist_url: "{{ states('input_text.red_playlist_url') }}"
 
 1. (Optional voice script) Create script: **Red - Play song now from voice text**
    - Add a text field named `query`
-   - Add action -> service `red_discord_rpc.bumpplay`
+   - Add action -> service `redbot_media_player.bumpplay`
    - Service data:
 
 ```yaml
@@ -179,16 +183,16 @@ From the repository root (Python 3.12+):
 
 2. Run pytest with coverage:
 
-   `pytest tests/ --cov=custom_components/red_discord_rpc --cov-report=term-missing`
+   `pytest tests/ --cov=custom_components/redbot_media_player --cov-report=term-missing`
 
 Coverage is enforced at **95%** in `pyproject.toml`. On Windows, the test `conftest` re-enables sockets around the `event_loop` fixture so asyncio and `pytest-socket` work together.
 
 ## Removal
 
 1. In Home Assistant go to **Settings** -> **Devices & services**.
-2. Open the **Red Discord RPC** integration card.
+2. Open the **RedBot Media Player** integration card.
 3. Use the menu (**...**) on the integration and choose **Delete** (or remove individual config entries the same way).
-4. Optionally delete the folder `config/custom_components/red_discord_rpc` from your HA configuration directory if you no longer want the custom component files.
+4. Optionally delete the folder `config/custom_components/redbot_media_player` from your HA configuration directory if you no longer want the custom component files.
 5. Restart Home Assistant so the integration and entities are fully unloaded.
 
 ## Troubleshooting: connection refused

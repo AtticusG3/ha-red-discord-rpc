@@ -8,14 +8,14 @@ import pytest
 from pytest import MonkeyPatch
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.red_discord_rpc.const import (
+from custom_components.redbot_media_player.const import (
     CONF_AUDIODB_ENABLE,
     DOMAIN,
     FULL_HA_RED_RPC_METHODS,
 )
-from custom_components.red_discord_rpc.coordinator import RedRpcQueueCoordinator
-from custom_components.red_discord_rpc.playlist_coordinator import RedRpcPlaylistCoordinator
-from custom_components.red_discord_rpc.rpc import RedRpcError
+from custom_components.redbot_media_player.coordinator import RedRpcQueueCoordinator
+from custom_components.redbot_media_player.playlist_coordinator import RedRpcPlaylistCoordinator
+from custom_components.redbot_media_player.rpc import RedRpcError
 
 
 @pytest.mark.asyncio
@@ -77,7 +77,7 @@ async def test_sync_audiodb_skips_when_now_playing_not_dict(
         calls.append(True)
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         track,
     )
     entry = MockConfigEntry(
@@ -180,7 +180,7 @@ async def test_coordinator_audiodb_disabled_skips_fetch(
         calls.append(True)
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         track,
     )
     entry = MockConfigEntry(
@@ -209,7 +209,7 @@ async def test_coordinator_audiodb_exception_clears_art(
         raise RuntimeError("boom")
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         boom,
     )
     entry = MockConfigEntry(
@@ -240,7 +240,7 @@ async def test_coordinator_idle_no_audiodb_when_fp_none(
         calls.append(True)
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         track,
     )
 
@@ -290,7 +290,7 @@ async def test_coordinator_fp_none_after_track_clears_art(
         return None
 
     monkeypatch.setattr(
-        "custom_components.red_discord_rpc.coordinator.async_fetch_album_art_url",
+        "custom_components.redbot_media_player.coordinator.async_fetch_album_art_url",
         track,
     )
 

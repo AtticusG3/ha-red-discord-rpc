@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from custom_components.red_discord_rpc.const import LEGACY_HA_RED_RPC_METHODS
-from custom_components.red_discord_rpc.rpc import (
+from custom_components.redbot_media_player.const import LEGACY_HA_RED_RPC_METHODS
+from custom_components.redbot_media_player.rpc import (
     RedRpcError,
     async_fetch_red_rpc_methods,
     rpc_call,
@@ -68,7 +68,7 @@ async def test_rpc_call_success() -> None:
         async def __aexit__(self, *a: object) -> None:
             return None
 
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_SessCM()):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_SessCM()):
         out = await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
         assert out == ["HAREDRPC__QUEUE"]
 
@@ -80,7 +80,7 @@ async def test_rpc_call_with_params() -> None:
     session.ws_connect = MagicMock(return_value=_ACM(ws))
     sess_cm = _ACM(session)
 
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=sess_cm):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=sess_cm):
         out = await rpc_call("127.0.0.1", 6133, "X", [1, 2], timeout=5.0)
         assert out == {"ok": True}
 
@@ -90,7 +90,7 @@ async def test_rpc_call_jsonrpc_error_non_dict_detail() -> None:
     ws = _FakeWS([_text_msg({"jsonrpc": "2.0", "id": 1, "error": "plain"})])
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="plain"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -102,7 +102,7 @@ async def test_rpc_call_jsonrpc_error() -> None:
     )
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="bad"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -120,7 +120,7 @@ async def test_rpc_call_skips_non_text_until_text_result() -> None:
     )
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         out = await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
         assert out == "after-binary"
 
@@ -135,7 +135,7 @@ async def test_rpc_call_skips_wrong_id() -> None:
     )
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         out = await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
         assert out == "ok"
 
@@ -147,7 +147,7 @@ async def test_rpc_call_ws_error_message_breaks_loop() -> None:
     ws = _FakeWS([err])
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="No JSON-RPC result"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -158,7 +158,7 @@ async def test_rpc_call_no_messages_raises() -> None:
     ws = _FakeWS([])
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="No JSON-RPC result"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -170,7 +170,7 @@ async def test_rpc_call_closes_without_result() -> None:
     ws = _FakeWS([closed])
     session = MagicMock()
     session.ws_connect = MagicMock(return_value=_ACM(ws))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="No JSON-RPC result"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -179,7 +179,7 @@ async def test_rpc_call_closes_without_result() -> None:
 async def test_rpc_call_connector_error() -> None:
     session = MagicMock()
     session.ws_connect = MagicMock(side_effect=aiohttp.ClientConnectorError(MagicMock(), OSError()))
-    with patch("custom_components.red_discord_rpc.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
+    with patch("custom_components.redbot_media_player.rpc.aiohttp.ClientSession", return_value=_ACM(session)):
         with pytest.raises(RedRpcError, match="Cannot open WebSocket"):
             await rpc_call("127.0.0.1", 6133, "GET_METHODS", None, timeout=5.0)
 
@@ -203,7 +203,7 @@ async def test_test_connection_ok() -> None:
             return {"ok": True}
         raise AssertionError(method)
 
-    with patch("custom_components.red_discord_rpc.rpc.rpc_call", side_effect=fake):
+    with patch("custom_components.redbot_media_player.rpc.rpc_call", side_effect=fake):
         await verify_red_rpc("127.0.0.1", 6133, 42, timeout=5.0)
     assert calls[0][0] == "GET_METHODS"
     assert calls[1] == ("HAREDRPC__QUEUE", [42])
@@ -214,7 +214,7 @@ async def test_test_connection_missing_queue_method() -> None:
     async def fake(*a: object, **k: object) -> list[str]:
         return ["OTHER"]
 
-    with patch("custom_components.red_discord_rpc.rpc.rpc_call", side_effect=fake):
+    with patch("custom_components.redbot_media_player.rpc.rpc_call", side_effect=fake):
         with pytest.raises(RedRpcError, match="HAREDRPC__QUEUE missing"):
             await verify_red_rpc("127.0.0.1", 6133, 1, timeout=5.0)
 
@@ -224,7 +224,7 @@ async def test_test_connection_methods_not_list() -> None:
     async def fake(*a: object, **k: object) -> str:
         return "nope"
 
-    with patch("custom_components.red_discord_rpc.rpc.rpc_call", side_effect=fake):
+    with patch("custom_components.redbot_media_player.rpc.rpc_call", side_effect=fake):
         with pytest.raises(RedRpcError, match="HAREDRPC__QUEUE missing"):
             await verify_red_rpc("127.0.0.1", 6133, 1, timeout=5.0)
 
@@ -242,7 +242,7 @@ async def test_async_fetch_red_rpc_methods_success() -> None:
         assert method == "GET_METHODS"
         return ["HAREDRPC__QUEUE", "HAREDRPC__VOLUME"]
 
-    with patch("custom_components.red_discord_rpc.rpc.rpc_call", side_effect=fake):
+    with patch("custom_components.redbot_media_player.rpc.rpc_call", side_effect=fake):
         out = await async_fetch_red_rpc_methods("127.0.0.1", 6133, timeout=5.0)
     assert out == frozenset({"HAREDRPC__QUEUE", "HAREDRPC__VOLUME"})
 
@@ -250,7 +250,7 @@ async def test_async_fetch_red_rpc_methods_success() -> None:
 @pytest.mark.asyncio
 async def test_async_fetch_red_rpc_methods_error_falls_back_to_legacy() -> None:
     with patch(
-        "custom_components.red_discord_rpc.rpc.rpc_call",
+        "custom_components.redbot_media_player.rpc.rpc_call",
         side_effect=RedRpcError("down"),
     ):
         out = await async_fetch_red_rpc_methods("127.0.0.1", 6133, timeout=5.0)
@@ -262,6 +262,6 @@ async def test_async_fetch_red_rpc_methods_non_list_falls_back() -> None:
     async def fake(*a: object, **k: object) -> str:
         return "nope"
 
-    with patch("custom_components.red_discord_rpc.rpc.rpc_call", side_effect=fake):
+    with patch("custom_components.redbot_media_player.rpc.rpc_call", side_effect=fake):
         out = await async_fetch_red_rpc_methods("127.0.0.1", 6133, timeout=5.0)
     assert out == LEGACY_HA_RED_RPC_METHODS

@@ -9,7 +9,7 @@ from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.red_discord_rpc.const import (
+from custom_components.redbot_media_player.const import (
     CONF_AUDIODB_API_KEY,
     CONF_AUDIODB_ENABLE,
     DOMAIN,
@@ -40,7 +40,7 @@ async def test_config_flow_user_shows_form(hass: object) -> None:
 async def test_config_flow_create_entry(hass: object) -> None:
     """Successful validation creates an entry."""
     with patch(
-        "custom_components.red_discord_rpc.config_flow.verify_red_rpc",
+        "custom_components.redbot_media_player.config_flow.verify_red_rpc",
         new_callable=AsyncMock,
     ):
         init = await hass.config_entries.flow.async_init(
@@ -57,10 +57,10 @@ async def test_config_flow_create_entry(hass: object) -> None:
 @pytest.mark.asyncio
 async def test_config_flow_cannot_connect(hass: object) -> None:
     """RedRpcError surfaces as cannot_connect."""
-    from custom_components.red_discord_rpc.rpc import RedRpcError
+    from custom_components.redbot_media_player.rpc import RedRpcError
 
     with patch(
-        "custom_components.red_discord_rpc.config_flow.verify_red_rpc",
+        "custom_components.redbot_media_player.config_flow.verify_red_rpc",
         new_callable=AsyncMock,
         side_effect=RedRpcError("refused"),
     ):
@@ -79,7 +79,7 @@ async def test_config_flow_cannot_connect(hass: object) -> None:
 async def test_config_flow_unknown_error(hass: object) -> None:
     """Unexpected exceptions map to unknown."""
     with patch(
-        "custom_components.red_discord_rpc.config_flow.verify_red_rpc",
+        "custom_components.redbot_media_player.config_flow.verify_red_rpc",
         new_callable=AsyncMock,
         side_effect=RuntimeError("boom"),
     ):
@@ -100,7 +100,7 @@ async def test_config_flow_duplicate_aborts(hass: object) -> None:
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
     with patch(
-        "custom_components.red_discord_rpc.config_flow.verify_red_rpc",
+        "custom_components.redbot_media_player.config_flow.verify_red_rpc",
         new_callable=AsyncMock,
     ):
         existing = MockConfigEntry(
