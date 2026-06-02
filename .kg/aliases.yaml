@@ -1,0 +1,12 @@
+# Alternate strings -> canonical node IDs
+README: doc:docs-readme-md
+RedBot Media Player: integration:redbot-media-player
+binary_sensor: module:custom-components-redbot-media-player-binary-sensor-py
+ha_red_rpc_introspect: script:ha-red-rpc-introspect
+ha_red_rpc_test: script:ha-red-rpc-test
+hacs.json: config:hacs-json
+manifest.json: config:custom-components-redbot-media-player-manifest-json
+pyproject.toml: config:pyproject-toml
+red bot admin guide: doc:docs-red-bot-admin-guide-md
+red bot user guide: doc:docs-red-bot-user-guide-md
+sensor: module:custom-components-redbot-media-player-sensor-py
